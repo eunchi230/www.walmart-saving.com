@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Walmart Deals & Savings</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --blue-deep: #0a1628;
+    --blue-mid: #0d2251;
+    --blue-brand: #0071ce;
+    --blue-bright: #1e90ff;
+    --blue-glow: #3fb4ff;
+    --gold: #ffc220;
+    --gold-light: #ffd966;
+    --white: #ffffff;
+    --white-80: rgba(255,255,255,0.8);
+    --white-20: rgba(255,255,255,0.12);
+    --white-08: rgba(255,255,255,0.06);
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--blue-deep);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── BACKGROUND MESH ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 0%, rgba(0,113,206,0.28) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 100%, rgba(30,144,255,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(255,194,32,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NOISE GRAIN ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 200px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 60px;
+    background: rgba(10,22,40,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--white-20);
+    animation: slideDown 0.6s ease;
+  }
+
+  @keyframes slideDown {
+    from { transform: translateY(-100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav-logo .spark {
+    width: 36px; height: 36px;
+    position: relative;
+  }
+
+  /* Walmart spark SVG inline */
+  .nav-logo svg { width: 36px; height: 36px; }
+
+  .nav-logo span {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.5px;
+    color: var(--white);
+  }
+
+  .nav-logo span em {
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  .nav-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--white-08);
+    border: 1px solid var(--white-20);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--white-80);
+  }
+
+  .nav-badge .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  /* ── TOAST ── */
+  .toast-container {
+    position: fixed;
+    top: 90px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 99;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(15,30,60,0.95);
+    border: 1px solid rgba(0,113,206,0.4);
+    border-radius: 100px;
+    padding: 10px 20px;
+    font-size: 0.85rem;
+    color: var(--white-80);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
+    animation: toastIn 0.5s cubic-bezier(.34,1.56,.64,1) both;
+    white-space: nowrap;
+  }
+
+  .toast.hide {
+    animation: toastOut 0.4s ease forwards;
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-12px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes toastOut {
+    to { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  }
+
+  .toast-icon {
+    width: 18px; height: 18px;
+    background: #22c55e;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 10px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 40px 80px;
+    overflow: hidden;
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+
+  .hero-orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,113,206,0.35) 0%, transparent 70%);
+    top: -100px; left: -150px;
+    animation: float1 8s ease-in-out infinite;
+  }
+
+  .hero-orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255,194,32,0.12) 0%, transparent 70%);
+    bottom: 0; right: -100px;
+    animation: float2 10s ease-in-out infinite;
+  }
+
+  @keyframes float1 {
+    0%, 100% { transform: translate(0,0); }
+    50% { transform: translate(30px, 40px); }
+  }
+  @keyframes float2 {
+    0%, 100% { transform: translate(0,0); }
+    50% { transform: translate(-20px,-30px); }
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, rgba(0,113,206,0.2), rgba(30,144,255,0.1));
+    border: 1px solid rgba(0,113,206,0.4);
+    border-radius: 100px;
+    padding: 6px 18px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue-glow);
+    margin-bottom: 32px;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  .hero-eyebrow::before {
+    content: '★';
+    color: var(--gold);
+    font-size: 10px;
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.7s 0.35s ease both;
+  }
+
+  .hero-title .line-2 {
+    display: block;
+    background: linear-gradient(90deg, var(--blue-glow) 0%, var(--white) 40%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    font-weight: 300;
+    color: var(--white-80);
+    max-width: 520px;
+    line-height: 1.65;
+    margin-bottom: 52px;
+    animation: fadeUp 0.7s 0.5s ease both;
+  }
+
+  .hero-cta-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    animation: fadeUp 0.7s 0.65s ease both;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--blue-brand) 0%, var(--blue-bright) 100%);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 16px 36px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 40px rgba(0,113,206,0.5), 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 0 60px rgba(0,113,206,0.65), 0 12px 32px rgba(0,0,0,0.4);
+  }
+
+  .btn-primary .arrow {
+    font-size: 1.1rem;
+    transition: transform 0.2s;
+  }
+
+  .btn-primary:hover .arrow { transform: translateX(4px); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--white-80);
+    font-size: 0.9rem;
+    font-weight: 500;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .btn-secondary:hover { color: var(--white); }
+
+  .hero-stats {
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    margin-top: 72px;
+    animation: fadeUp 0.7s 0.8s ease both;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--white);
+    display: block;
+  }
+
+  .stat-num span {
+    color: var(--gold);
+  }
+
+  .stat-label {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    display: block;
+  }
+
+  .stat-divider {
+    width: 1px;
+    height: 40px;
+    background: var(--white-20);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION SHARED ── */
+  section {
+    position: relative;
+    z-index: 2;
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--blue-glow);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.9rem, 4vw, 3rem);
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .section-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--white-80);
+    line-height: 1.7;
+    max-width: 520px;
+  }
+
+  /* ── WHY SECTION ── */
+  .why-section {
+    padding: 100px 60px;
+  }
+
+  .why-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .why-header {
+    text-align: center;
+    margin-bottom: 72px;
+  }
+
+  .why-header .section-sub { margin: 0 auto; }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+
+  .card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 36px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    cursor: default;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,113,206,0.6), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(0,113,206,0.4);
+    box-shadow: 0 24px 48px rgba(0,0,0,0.3), 0 0 60px rgba(0,113,206,0.1);
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  .card-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(0,113,206,0.25), rgba(30,144,255,0.12));
+    border: 1px solid rgba(0,113,206,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 24px;
+    transition: transform 0.3s;
+  }
+
+  .card:hover .card-icon { transform: scale(1.1) rotate(-5deg); }
+
+  .card h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    margin-bottom: 12px;
+    color: var(--white);
+  }
+
+  .card p {
+    font-size: 0.88rem;
+    font-weight: 300;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.65;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .how-section {
+    padding: 100px 60px;
+    background: linear-gradient(180deg, transparent 0%, rgba(0,113,206,0.05) 50%, transparent 100%);
+  }
+
+  .how-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .how-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    transition: background 0.3s, border-color 0.3s;
+    cursor: default;
+    position: relative;
+  }
+
+  .step:hover {
+    background: rgba(0,113,206,0.08);
+    border-color: rgba(0,113,206,0.2);
+  }
+
+  .step-num {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--blue-brand), var(--blue-bright));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 4px 20px rgba(0,113,206,0.4);
+  }
+
+  .step-content h4 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 6px;
+    color: var(--white);
+  }
+
+  .step-content p {
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.6;
+  }
+
+  /* The decorative card on right side */
+  .how-visual {
+    position: relative;
+    padding-top: 24px;
+  }
+
+  .how-card-main {
+    background: linear-gradient(135deg, rgba(0,113,206,0.2) 0%, rgba(13,34,81,0.8) 100%);
+    border: 1px solid rgba(0,113,206,0.35);
+    border-radius: 24px;
+    padding: 40px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.4), 0 0 80px rgba(0,113,206,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .how-card-main::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,113,206,0.3) 0%, transparent 70%);
+  }
+
+  .deal-preview {
+    margin-bottom: 28px;
+  }
+
+  .deal-tag {
+    display: inline-block;
+    background: rgba(255,194,32,0.15);
+    border: 1px solid rgba(255,194,32,0.3);
+    color: var(--gold);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+  }
+
+  .deal-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin-bottom: 8px;
+  }
+
+  .deal-savings {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.55);
+  }
+
+  .deal-savings strong {
+    color: #22c55e;
+    font-weight: 600;
+  }
+
+  .progress-bar {
+    background: rgba(255,255,255,0.1);
+    border-radius: 100px;
+    height: 6px;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 73%;
+    background: linear-gradient(90deg, var(--blue-brand), var(--blue-glow));
+    border-radius: 100px;
+    animation: progressAnim 2s ease 1s both;
+  }
+
+  @keyframes progressAnim {
+    from { width: 0; }
+    to { width: 73%; }
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.45);
+    margin-top: 8px;
+  }
+
+  .mini-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .mini-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .mini-card .mc-label {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .mini-card .mc-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .mc-val.green { color: #22c55e; }
+  .mc-val.gold { color: var(--gold); }
+
+  /* Floating badge on visual */
+  .float-badge {
+    position: absolute;
+    top: -18px; left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, var(--gold), #f59e0b);
+    color: #0a1628;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 10px 18px;
+    border-radius: 100px;
+    box-shadow: 0 8px 24px rgba(255,194,32,0.4);
+    white-space: nowrap;
+    animation: floatBadge 3s ease-in-out infinite;
+  }
+
+  @keyframes floatBadge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  /* ── CTA SECTION ── */
+  .cta-section {
+    padding: 120px 60px;
+  }
+
+  .cta-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+  }
+
+  .cta-glow {
+    position: absolute;
+    inset: -80px;
+    background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(0,113,206,0.2) 0%, transparent 70%);
+    pointer-events: none;
+    border-radius: 50%;
+  }
+
+  .cta-box {
+    background: linear-gradient(135deg, rgba(0,113,206,0.15) 0%, rgba(13,34,81,0.5) 100%);
+    border: 1px solid rgba(0,113,206,0.3);
+    border-radius: 32px;
+    padding: 72px 60px;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+  }
+
+  .cta-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,113,206,0.8), rgba(255,194,32,0.4), rgba(0,113,206,0.8), transparent);
+  }
+
+  .cta-box .section-title {
+    font-size: clamp(2rem, 4.5vw, 3.2rem);
+    margin-bottom: 20px;
+  }
+
+  .cta-box .section-sub {
+    margin: 0 auto 44px;
+    text-align: center;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 2;
+    border-top: 1px solid var(--white-20);
+    background: rgba(5,12,25,0.6);
+    padding: 60px;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 60px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--white-20);
+  }
+
+  .footer-brand p {
+    font-size: 0.88rem;
+    font-weight: 300;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.7;
+    margin-top: 16px;
+    max-width: 300px;
+  }
+
+  .footer-col h5 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 20px;
+  }
+
+  .footer-col a {
+    display: block;
+    color: rgba(255,255,255,0.65);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 300;
+    margin-bottom: 10px;
+    transition: color 0.2s;
+  }
+
+  .footer-col a:hover { color: var(--white); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 32px;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.3);
+  }
+
+  .footer-bottom .updated {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.25);
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ── TICKER STRIP ── */
+  .ticker-wrap {
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+    border-top: 1px solid var(--white-20);
+    border-bottom: 1px solid var(--white-20);
+    background: rgba(0,113,206,0.06);
+    padding: 14px 0;
+  }
+
+  .ticker {
+    display: flex;
+    gap: 60px;
+    animation: ticker 22s linear infinite;
+    width: max-content;
+  }
+
+  .ticker-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: rgba(255,255,255,0.55);
+    white-space: nowrap;
+  }
+
+  .ticker-item .dot { color: var(--gold); font-size: 8px; }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .cards-grid { grid-template-columns: 1fr 1fr; }
+    .how-inner { grid-template-columns: 1fr; }
+    .hero-stats { gap: 28px; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .why-section, .how-section, .cta-section { padding: 72px 24px; }
+    footer { padding: 48px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="18" cy="6" r="4" fill="#FFC220"/>
+      <circle cx="30" cy="13" r="4" fill="#FFC220"/>
+      <circle cx="30" cy="23" r="4" fill="#FFC220"/>
+      <circle cx="18" cy="30" r="4" fill="#FFC220"/>
+      <circle cx="6" cy="23" r="4" fill="#FFC220"/>
+      <circle cx="6" cy="13" r="4" fill="#FFC220"/>
+    </svg>
+    <span>Walmart <em>Deals</em></span>
+  </div>
+  <div class="nav-badge">
+    <span class="dot"></span>
+    Live deals available now
+  </div>
+</nav>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+
+  <div class="hero-eyebrow">Limited-time offers available</div>
+
+  <h1 class="hero-title">
+    Discover Current<br>
+    <span class="line-2">Walmart Deals & Savings</span>
+  </h1>
+
+  <p class="hero-sub">
+    Explore exclusive Walmart discounts, savings programs, and member rewards people are accessing right now.
+  </p>
+
+  <div class="hero-cta-group">
+    <a href="https://giftclick.org/aff_c?offer_id=1377&aff_id=158635" target="_blank" class="btn-primary">
+      Check Available Deals
+      <span class="arrow">→</span>
+    </a>
+    <a href="https://giftclick.org/aff_c?offer_id=1377&aff_id=158635" target="_blank" class="btn-secondary">
+      Learn more ↓
+    </a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-num">10<span>K+</span></span>
+      <span class="stat-label">Active users</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-num"><span>$</span>240</span>
+      <span class="stat-label">Avg. savings</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-num">98<span>%</span></span>
+      <span class="stat-label">Satisfaction</span>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker" id="ticker">
+    <span class="ticker-item"><span class="dot">●</span> Tech & Electronics Deals</span>
+    <span class="ticker-item"><span class="dot">●</span> Home Essentials Savings</span>
+    <span class="ticker-item"><span class="dot">●</span> Fashion & Apparel Offers</span>
+    <span class="ticker-item"><span class="dot">●</span> Grocery Discounts</span>
+    <span class="ticker-item"><span class="dot">●</span> Walmart+ Membership Benefits</span>
+    <span class="ticker-item"><span class="dot">●</span> Gift Card Opportunities</span>
+    <span class="ticker-item"><span class="dot">●</span> Exclusive Member Rewards</span>
+    <span class="ticker-item"><span class="dot">●</span> Seasonal Sale Events</span>
+    <span class="ticker-item"><span class="dot">●</span> Tech & Electronics Deals</span>
+    <span class="ticker-item"><span class="dot">●</span> Home Essentials Savings</span>
+    <span class="ticker-item"><span class="dot">●</span> Fashion & Apparel Offers</span>
+    <span class="ticker-item"><span class="dot">●</span> Grocery Discounts</span>
+    <span class="ticker-item"><span class="dot">●</span> Walmart+ Membership Benefits</span>
+    <span class="ticker-item"><span class="dot">●</span> Gift Card Opportunities</span>
+    <span class="ticker-item"><span class="dot">●</span> Exclusive Member Rewards</span>
+    <span class="ticker-item"><span class="dot">●</span> Seasonal Sale Events</span>
+  </div>
+</div>
+
+<!-- WHY SECTION -->
+<section class="why-section" id="why">
+  <div class="why-inner">
+    <div class="why-header reveal">
+      <span class="section-label">Why it matters</span>
+      <h2 class="section-title">Why Explore These Offers?</h2>
+      <p class="section-sub">Unlock exclusive savings programs that aren't always visible to the general public — designed to reward smart shoppers.</p>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card reveal reveal-delay-1">
+        <div class="card-icon">⚡</div>
+        <h3>Big Savings</h3>
+        <p>Access rotating discounts across tech, home, fashion, and everyday essentials at prices you won't find elsewhere.</p>
+      </div>
+      <div class="card reveal reveal-delay-2">
+        <div class="card-icon">🎁</div>
+        <h3>Exclusive Opportunities</h3>
+        <p>Discover offers not always visible to the general public — curated deals for members who know where to look.</p>
+      </div>
+      <div class="card reveal reveal-delay-3">
+        <div class="card-icon">⏱</div>
+        <h3>Early Access</h3>
+        <p>Some programs provide limited-time access before spots fill — be among the first to secure your savings.</p>
+      </div>
+      <div class="card reveal reveal-delay-4">
+        <div class="card-icon">✅</div>
+        <h3>Easy Participation</h3>
+        <p>Simple steps, fully mobile-friendly, no complex setup required. Start saving in minutes, not hours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="how-inner">
+    <div>
+      <span class="section-label reveal">Simple process</span>
+      <h2 class="section-title reveal">How It Works</h2>
+      <p class="section-sub reveal" style="margin-bottom: 48px;">Four straightforward steps to start accessing real Walmart deals and savings programs today.</p>
+
+      <div class="how-steps">
+        <div class="step reveal reveal-delay-1">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Click "Check Available Deals"</h4>
+            <p>Start your journey by clicking the button to explore current opportunities available to you.</p>
+          </div>
+        </div>
+        <div class="step reveal reveal-delay-2">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>Review Available Walmart-Related Offers</h4>
+            <p>Browse through a curated selection of discounts and savings programs tailored for you.</p>
+          </div>
+        </div>
+        <div class="step reveal reveal-delay-3">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Complete the Selected Program's Requirements</h4>
+            <p>Follow simple, straightforward steps designed to be completed quickly on any device.</p>
+          </div>
+        </div>
+        <div class="step reveal reveal-delay-4">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>Access Rewards, Discounts, or Gift Cards</h4>
+            <p>Unlock your rewards and start enjoying the full benefits of your participation.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="how-visual reveal">
+      <div class="float-badge">🔥 73% Spots Claimed</div>
+      <div class="how-card-main">
+        <div class="deal-preview">
+          <span class="deal-tag">Featured Deal</span>
+          <div class="deal-title">Walmart+ Membership Offer</div>
+          <div class="deal-savings">Save up to <strong>$98/year</strong> on deliveries & more</div>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+          <div class="progress-label"><span>Spots remaining</span><span>27% left</span></div>
+        </div>
+        <div class="mini-cards">
+          <div class="mini-card">
+            <span class="mc-label">Your Savings</span>
+            <span class="mc-val green">$240+</span>
+          </div>
+          <div class="mini-card">
+            <span class="mc-label">Avg. Reward</span>
+            <span class="mc-val gold">$50 Gift Card</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <div class="cta-glow"></div>
+    <div class="cta-box reveal">
+      <h2 class="section-title">Ready to Start Saving?</h2>
+      <p class="section-sub">Join thousands of smart shoppers already unlocking exclusive Walmart deals and rewards right now.</p>
+      <a href="https://giftclick.org/aff_c?offer_id=1377&aff_id=158635" target="_blank" class="btn-primary" style="font-size: 1.05rem; padding: 18px 44px;">
+        Check Available Deals <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="nav-logo">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="18" cy="6" r="4" fill="#FFC220"/>
+            <circle cx="30" cy="13" r="4" fill="#FFC220"/>
+            <circle cx="30" cy="23" r="4" fill="#FFC220"/>
+            <circle cx="18" cy="30" r="4" fill="#FFC220"/>
+            <circle cx="6" cy="23" r="4" fill="#FFC220"/>
+            <circle cx="6" cy="13" r="4" fill="#FFC220"/>
+          </svg>
+          <span>Walmart <em>Deals</em></span>
+        </div>
+        <p>Explore current Walmart deals and savings programs designed to help you save more on what matters most.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Quick Links</h5>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Contact</a>
+        <a href="#">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <h5>Disclaimer</h5>
+        <p style="font-size:0.83rem;font-weight:300;color:rgba(255,255,255,0.35);line-height:1.7;">Offers and availability may vary. Participation requirements apply. Not affiliated with Walmart Inc.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Walmart Deals. All rights reserved.</span>
+      <span class="updated">Last updated: March 23, 2026</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── TOAST SYSTEM ──
+  const names = ["Ryan","Ashley","Joshua","Maria","Chris","Natalie","Brandon","Kevin","Sofia","Tyler","Emma","Jake"];
+  const actions = [
+    "completed an offer successfully",
+    "just accessed a Walmart offer",
+    "unlocked a savings program",
+    "claimed a gift card reward",
+    "secured their discount",
+    "joined the deals program"
+  ];
+
+  let toastTimeout;
+
+  function showToast() {
+    const container = document.getElementById('toastContainer');
+    // Remove old toasts
+    const existing = container.querySelectorAll('.toast:not(.hide)');
+    existing.forEach(t => { t.classList.add('hide'); setTimeout(() => t.remove(), 400); });
+
+    const name = names[Math.floor(Math.random() * names.length)];
+    const action = actions[Math.floor(Math.random() * actions.length)];
+
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = `<span class="toast-icon">✓</span> <strong>${name}</strong>&nbsp;${action}`;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add('hide');
+      setTimeout(() => toast.remove(), 400);
+    }, 3500);
+
+    toastTimeout = setTimeout(showToast, 4500 + Math.random() * 4000);
+  }
+
+  setTimeout(showToast, 1500);
+
+  // ── SCROLL REVEAL ──
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
